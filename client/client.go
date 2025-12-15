@@ -1,18 +1,29 @@
 package main
 
 import (
+	"context"
 	"fmt"
-	"io"
-	"net/http"
+
+	"github.com/coder/websocket"
+	"github.com/coder/websocket/wsjson"
 )
 
 func main() {
-  resp, err := http.Get("http://localhost:8000/test")
-  if err != nil {
-    panic(err)
-  }
-  defer resp.Body.Close()
+  ctx := context.Background()
 
-  // print the response
-  fmt.Println(io.ReadAll(resp.Body))
+  // connect to server
+  c, _, err := websocket.Dial(ctx, "ws://localhost:8080", nil)
+  if err != nil {
+    fmt.Println(err.Error())
+  }
+  defer c.CloseNow()
+
+  // send random shit
+  wsjson.Write(ctx, c, "hello from websocket!")
+  var v any
+  wsjson.Read(ctx, c, &v)
+  fmt.Println(v)
+  
+  // gracefully close connection
+  c.Close(websocket.StatusNormalClosure, "")
 }

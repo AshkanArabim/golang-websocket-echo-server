@@ -6,16 +6,16 @@ import (
 )
 
 func main() {
-  http.HandleFunc("/test", func(w http.ResponseWriter, r *http.Request) {
-    fmt.Println("got a request")
-    fmt.Fprint(w, "got u fam")
-  })
+  srvaddr := ":8080"
 
-  port := ":8000"
-  fmt.Printf("serving on port %s\n", port)
-  
-  err := http.ListenAndServe(port, nil)
+  s := &http.Server{
+    Addr: srvaddr,
+    Handler: &echoServer{},
+  }
+
+  fmt.Printf("Listening on %s\n", srvaddr)
+  err := s.ListenAndServe()
   if err != nil {
-    panic(err)
+    fmt.Println(err.Error())
   }
 }
